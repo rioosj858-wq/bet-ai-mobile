@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Bet AI Pro</title>
+
+<style>
+body {
+  background:#0b1220;
+  font-family: Arial;
+  color:white;
+  padding:15px;
+}
+
+.card {
+  background:#121a2b;
+  padding:15px;
+  margin:10px 0;
+  border-radius:15px;
+}
+
+input, button {
+  padding:10px;
+  border-radius:10px;
+  border:none;
+  margin:5px;
+}
+
+button {
+  background:#00c853;
+  color:white;
+}
+
+.historial-item {
+  border-bottom:1px solid #333;
+  padding:5px;
+}
+</style>
+</head>
+
+<body>
+
+<h2>💰 Banca: <span id="banca"></span> Bs</h2>
+
+<div class="card">
+<h3>📊 Analizar Partido</h3>
+<input id="local" placeholder="Equipo local">
+<input id="visitante" placeholder="Equipo visitante"><br>
+<button onclick="analizar()">Analizar</button>
+</div>
+
+<div class="card">
+<h3>📈 Probabilidades</h3>
+<p id="prob"></p>
+</div>
+
+<div class="card">
+<h3>🎯 Recomendación</h3>
+<p id="estado"></p>
+<p id="monto"></p>
+</div>
+
+<div class="card">
+<h3>📊 Resultado</h3>
+<p id="resultado"></p>
+</div>
+
+<div class="card">
+<h3>📜 Historial</h3>
+<div id="historial"></div>
+</div>
+
+<script>
+
+// BANCA
+let banca = localStorage.getItem("banca") ? parseFloat(localStorage.getItem("banca")) : 100;
+document.getElementById("banca").innerText = banca;
+
+// HISTORIAL
+let historial = JSON.parse(localStorage.getItem("historial")) || [];
+
+function guardar(){
+  localStorage.setItem("banca", banca);
+  localStorage.setItem("historial", JSON.stringify(historial));
+}
+
+// MOSTRAR HISTORIAL
+function renderHistorial(){
+  let cont = document.getElementById("historial");
+  cont.innerHTML = "";
+  historial.slice().reverse().forEach(h=>{
+    cont.innerHTML += `<div class="historial-item">${h}</div>`;
+  });
+}
+
+renderHistorial();
+
+// ANALIZAR
+function analizar(){
+
+let local = document.getElementById("local").value;
+let visitante = document.getElementById("visitante").value;
+
+if(!local || !visitante){
+  alert("Completa los equipos");
+  return;
+}
+
+// PROBABILIDADES
+let p1 = (Math.random()*50+25).toFixed(1);
+let px = (Math.random()*30).toFixed(1);
+let p2 = (100 - p1 - px).toFixed(1);
+
+document.getElementById("prob").innerText =
+`🏠 Local: ${p1}% | 🤝 Empate: ${px}% | 🏃 Visitante: ${p2}%`;
+
+// RESULTADO SIMULADO
+let gL = Math.floor(Math.random()*4);
+let gV = Math.floor(Math.random()*4);
+
+let pick = gL>gV ? "LOCAL" : gL<gV ? "VISITANTE" : "EMPATE";
+
+document.getElementById("resultado").innerText =
+`🎯 ${gL}-${gV} | ${pick}`;
+
+// SCORE
+let score = p1 - p2;
+
+// DECISIÓN
+let decision = "";
+let monto = 0;
+
+if(score > 15){
+  decision = "🟢 Apostar fuerte";
+  monto = banca * 0.1;
+}else if(score > 5){
+  decision = "🟡 Apostar normal";
+  monto = banca * 0.05;
+}else{
+  decision = "🔴 No apostar";
+}
+
+document.getElementById("estado").innerText = decision;
+document.getElementById("monto").innerText = `💰 Apostar: ${monto.toFixed(2)} Bs`;
+
+// GUARDAR HISTORIAL
+let registro = `${local} vs ${visitante} → ${gL}-${gV} | ${decision}`;
+historial.push(registro);
+
+guardar();
+renderHistorial();
+
+}
+
+</script>
+
+</body>
+</html>
